@@ -32,3 +32,14 @@ $('medForm').onsubmit=e=>{e.preventDefault();if(!ready)return;medicines.push({na
 
 $('auditButton').onclick=async()=>{try{const r=await api('/api/audit');if(!r.ok)throw Error();$('auditData').textContent=(await r.json()).map(x=>new Date(x.at).toLocaleString(lang)+' — '+x.action).join('\n');}catch{$('auditData').textContent='Unable to load activity history';}};
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+// Saathi presentation layer: quick prompts always require explicit confirmation.
+const uiKeys=['voice','meds','health','remind','companion','intro','tap'];
+const uiText={
+'en-IN':['Talk','Medicines','Health','Reminders','YOUR DAILY COMPANION','Ask about your medicine schedule, record a reading or set a reminder.','Tap to speak'],
+'hi-IN':['बात करें','दवाएँ','स्वास्थ्य','याद दिलाएँ','आपका दैनिक साथी','दवा का समय पूछें, रीडिंग दर्ज करें या रिमाइंडर लगाएँ।','बोलने के लिए दबाएँ'],
+ 'ta-IN':['பேசுங்கள்','மருந்துகள்','உடல்நலம்','நினைவூட்டல்','உங்கள் தினசரி துணை','மருந்து நேரம் கேளுங்கள், பதிவிடுங்கள் அல்லது நினைவூட்டல் அமைக்கவும்.','பேச அழுத்தவும்'],
+ 'te-IN':['మాట్లాడండి','మందులు','ఆరోగ్యం','రిమైండర్లు','మీ రోజువారీ తోడు','మందుల సమయం అడగండి, రీడింగ్ నమోదు చేయండి లేదా రిమైండర్ పెట్టండి.','మాట్లాడటానికి నొక్కండి']};
+const quickPrompts={'en-IN':['Record blood pressure','Set a reminder'],'hi-IN':['बीपी दर्ज करें','याद दिलाएँ'],'ta-IN':['இரத்த அழுத்தம் பதிவு','நினைவூட்டல் அமைக்கவும்'],'te-IN':['బీపీ నమోదు','రిమైండర్ పెట్టండి']};
+function decorate(){uiKeys.forEach((key,i)=>document.querySelectorAll('[data-ui="'+key+'"]').forEach(el=>el.textContent=uiText[lang][i]));$('mic').setAttribute('aria-label',uiText[lang][6]);$('suggestions').replaceChildren();[t(16),...quickPrompts[lang]].forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{$('query').value=i===1?'':s;$('query').placeholder=i===1?'120/80':t(16);$('query').dispatchEvent(new Event('input'));$('query').focus();};$('suggestions').append(b);});}
+$('lang').addEventListener('change',decorate);decorate();
